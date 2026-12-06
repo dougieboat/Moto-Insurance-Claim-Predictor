@@ -97,13 +97,13 @@ The high-coverage rule (6.9% cut-off, based on an assumed 10:1 cost of a missed 
 | Saved pipeline and metadata | [`model/claim_model.joblib`](model/claim_model.joblib), [`model/model_metadata.json`](model/model_metadata.json) |
 | Streamlit app | [`app/streamlit_app.py`](app/streamlit_app.py) |
 | Unit and app tests | [`tests/`](tests/) |
-| Charts | [`presentation/figures/`](presentation/figures/) |
-| Test.csv forecast | [`data/test_predictions.csv`](data/test_predictions.csv) |
+| Charts | [`notebooks/figures/`](notebooks/figures/) |
+| Model settings, key numbers and the Test.csv forecast | [`notebooks/outputs/`](notebooks/outputs/) |
 
 ```
 Moto-Insurance-Claim-Predictor/
-├── data/            source CSVs and the Test.csv forecast
-├── notebooks/       analysis notebook
+├── data/            source CSVs
+├── notebooks/       analysis notebook, its figures/ and outputs/ (settings, key numbers, Test.csv forecast)
 ├── src/             config, cleaning rules, transformers, pipeline, evaluation helpers, retraining CLI
 ├── model/           saved joblib pipeline and metadata
 ├── app/             Streamlit app
@@ -138,7 +138,7 @@ Run the tests:
 pytest
 ```
 
-The notebook runs on its own: download just the `.ipynb` file, open it in Jupyter or Google Colab and run all cells (it reads the data from this repository, so it needs an internet connection). Run from inside `notebooks/` in a cloned copy, it also refreshes the figures, `docs/results.json`, `data/test_predictions.csv` and `model/model_metadata.json`:
+The notebook runs on its own: download just the `.ipynb` file, open it in Jupyter or Google Colab and run all cells (it reads the data from this repository, so it needs an internet connection). It writes its charts to `figures/` and its outputs (the saved model, `model_settings.json`, `results.json` and `test_predictions.csv`) to `outputs/`, both next to the notebook. To refresh them in a cloned copy:
 
 ```bash
 cd notebooks
@@ -146,7 +146,7 @@ jupyter nbconvert --to notebook --execute --inplace auto_insurance_claim_predict
 cd ..
 ```
 
-Then rebuild the app's model file from those settings:
+Then rebuild the app's model from the notebook's `model_settings.json`:
 
 ```bash
 python -m src.train

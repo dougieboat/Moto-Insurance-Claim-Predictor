@@ -16,22 +16,39 @@ RANDOM_STATE = 42
 TEST_SIZE = 0.20
 N_FOLDS = 5
 
+# The cleaning step renames the raw columns to short lower-case names (raw name -> new name).
+COLUMN_NAMES = {
+    "ID": "id",
+    "Policy Start Date": "policy_start_date",
+    "Policy End Date": "policy_end_date",
+    "Gender": "gender",
+    "Age": "age",
+    "First Transaction Date": "first_transaction_date",
+    "No_Pol": "num_policies",
+    "Car_Category": "car_category",
+    "Subject_Car_Colour": "car_colour",
+    "Subject_Car_Make": "car_make",
+    "LGA_Name": "lga",
+    "State": "state",
+    "ProductName": "product",
+}
+
 # Columns produced by the cleaning step and consumed by the model.
-# Policy_Start_Quarter is engineered but never used: it repeats Policy_Start_Month
-# (very high VIF, see Multicollinearity in the notebook). Whether Policy_Start_Month itself
-# is used is decided by the notebook's out-of-time check and stored in the metadata.
-BASE_NUMERIC_FEATURES = ["No_Pol", "Policy_Duration_Days"]
-MONTH_FEATURE = "Policy_Start_Month"
-AGE_FEATURES = ["Age", "Gender"]  # Gender is needed to impute Age per segment
+# start_quarter is engineered but never used: it repeats start_month
+# (very high VIF, see Multicollinearity in the notebook). Whether start_month itself
+# is used is decided by the notebook's out-of-time check and stored in its settings file.
+BASE_NUMERIC_FEATURES = ["num_policies", "duration_days"]
+MONTH_FEATURE = "start_month"
+AGE_FEATURES = ["age", "gender"]  # gender is needed to impute age per segment
 CATEGORICAL_FEATURES = [
-    "Gender",
-    "Age_Status",
-    "Car_Category",
-    "Subject_Car_Colour",
-    "Subject_Car_Make",
-    "LGA_Name",
-    "State",
-    "ProductName",
+    "gender",
+    "age_status",
+    "car_category",
+    "car_colour",
+    "car_make",
+    "lga",
+    "state",
+    "product",
 ]
 
 # Raw input columns a scoring file must contain (Test.csv layout).
@@ -53,5 +70,7 @@ RAW_COLUMNS = [
 # Columns the model cannot work without (the rest may be blank).
 REQUIRED_COLUMNS = ["Policy Start Date", "Policy End Date", "ProductName"]
 
+# Written by the notebook: the chosen model, its tuned settings and the holdout results.
+SETTINGS_PATH = "notebooks/outputs/model_settings.json"
 MODEL_PATH = "model/claim_model.joblib"
 METADATA_PATH = "model/model_metadata.json"

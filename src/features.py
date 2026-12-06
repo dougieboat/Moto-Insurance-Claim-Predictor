@@ -13,13 +13,13 @@ class SegmentAgeImputer(TransformerMixin, BaseEstimator):
     be wrong for both groups. Medians are learned in fit(), i.e. only from the
     training rows of each fold, which keeps the holdout set untouched.
 
-    Input columns: Age, Gender. Output columns: Age, Age_Was_Missing.
+    Input columns: age, gender. Output columns: age, age_was_missing.
     """
 
     def fit(self, X, y=None):
-        X = pd.DataFrame(X, columns=["Age", "Gender"])
-        age = pd.to_numeric(X["Age"], errors="coerce")
-        is_entity = X["Gender"].eq("Entity")
+        X = pd.DataFrame(X, columns=["age", "gender"])
+        age = pd.to_numeric(X["age"], errors="coerce")
+        is_entity = X["gender"].eq("Entity")
         overall = float(age.median())
         entity_median = age[is_entity].median()
         person_median = age[~is_entity].median()
@@ -28,17 +28,17 @@ class SegmentAgeImputer(TransformerMixin, BaseEstimator):
         return self
 
     def transform(self, X):
-        X = pd.DataFrame(X, columns=["Age", "Gender"])
-        age = pd.to_numeric(X["Age"], errors="coerce")
+        X = pd.DataFrame(X, columns=["age", "gender"])
+        age = pd.to_numeric(X["age"], errors="coerce")
         missing = age.isna()
-        fill = np.where(X["Gender"].eq("Entity"), self.entity_median_, self.person_median_)
+        fill = np.where(X["gender"].eq("Entity"), self.entity_median_, self.person_median_)
         return pd.DataFrame(
-            {"Age": age.fillna(pd.Series(fill, index=age.index)), "Age_Was_Missing": missing.astype(int)},
+            {"age": age.fillna(pd.Series(fill, index=age.index)), "age_was_missing": missing.astype(int)},
             index=X.index,
         )
 
     def get_feature_names_out(self, input_features=None):
-        return np.array(["Age", "Age_Was_Missing"])
+        return np.array(["age", "age_was_missing"])
 
 
 class CatBoostCategoricalClassifier(ClassifierMixin, BaseEstimator):

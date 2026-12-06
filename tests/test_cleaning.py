@@ -39,7 +39,7 @@ def make_row(**overrides):
 
 @pytest.mark.parametrize("raw", ["NOT STATED", "NO GENDER", "SEX", np.nan])
 def test_placeholder_genders_become_unknown(raw):
-    assert clean_policies(make_row(Gender=raw), LOOKUP)["Gender"].iloc[0] == "Unknown"
+    assert clean_policies(make_row(Gender=raw), LOOKUP)["gender"].iloc[0] == "Unknown"
 
 
 @pytest.mark.parametrize("gender,age,expected_valid", [
@@ -48,7 +48,7 @@ def test_placeholder_genders_become_unknown(raw):
     ("Entity", 1, True), ("Entity", 100, True), ("Entity", 120, False), ("Entity", 320, False),
 ])
 def test_segment_aware_age_bounds(gender, age, expected_valid):
-    cleaned = clean_policies(make_row(Gender=gender, Age=age), LOOKUP)["Age"].iloc[0]
+    cleaned = clean_policies(make_row(Gender=gender, Age=age), LOOKUP)["age"].iloc[0]
     assert pd.notna(cleaned) == expected_valid
 
 
@@ -74,26 +74,26 @@ def test_car_make_standardisation(raw, expected):
 ])
 def test_location_standardisation(lga, state, exp_lga, exp_state):
     out = clean_policies(make_row(LGA_Name=lga, State=state), LOOKUP).iloc[0]
-    assert (pd.isna(out["LGA_Name"]) and exp_lga is None) or out["LGA_Name"] == exp_lga
-    assert out["State"] == exp_state
+    assert (pd.isna(out["lga"]) and exp_lga is None) or out["lga"] == exp_lga
+    assert out["state"] == exp_state
 
 
 def test_colour_and_category_fixes():
     out = clean_policies(make_row(Subject_Car_Colour="Dark Gray", Car_Category="JEEP"), LOOKUP).iloc[0]
-    assert out["Subject_Car_Colour"] == "Dark Grey"
-    assert out["Car_Category"] == "Jeep"
+    assert out["car_colour"] == "Dark Grey"
+    assert out["car_category"] == "Jeep"
     out = clean_policies(make_row(Subject_Car_Colour="As Attached", Car_Category="Sedan"), LOOKUP).iloc[0]
-    assert out["Subject_Car_Colour"] == "Schedule Attached"   # informative: kept as its own level
-    assert out["Car_Category"] == "Saloon"
+    assert out["car_colour"] == "Schedule Attached"   # informative: kept as its own level
+    assert out["car_category"] == "Saloon"
     out = clean_policies(make_row(Car_Category="Shape Of Vehicle Chasis"), LOOKUP).iloc[0]
-    assert out["Car_Category"] == PLACEHOLDER
+    assert out["car_category"] == PLACEHOLDER
 
 
 def test_cleaning_is_idempotent_on_new_labels():
     """The app sends already-clean labels; cleaning them again must not change them."""
     row = make_row(Subject_Car_Colour="Schedule Attached", Subject_Car_Make=PLACEHOLDER, Car_Category=PLACEHOLDER)
     out = clean_policies(row, LOOKUP).iloc[0]
-    assert (out["Subject_Car_Colour"], out["Subject_Car_Make"], out["Car_Category"]) == (
+    assert (out["car_colour"], out["car_make"], out["car_category"]) == (
         "Schedule Attached", PLACEHOLDER, PLACEHOLDER)
 
 
@@ -103,14 +103,14 @@ def test_cleaning_is_idempotent_on_new_labels():
     ("Entity", 50, "Valid"),
 ])
 def test_age_status_keeps_the_reason_an_age_is_unusable(gender, age, expected):
-    assert clean_policies(make_row(Gender=gender, Age=age), LOOKUP)["Age_Status"].iloc[0] == expected
+    assert clean_policies(make_row(Gender=gender, Age=age), LOOKUP)["age_status"].iloc[0] == expected
 
 
 def test_date_features_and_dropped_columns():
     out = clean_policies(make_row(), LOOKUP)
-    assert out["Policy_Duration_Days"].iloc[0] == 364
-    assert out["Policy_Start_Month"].iloc[0] == 5
-    assert out["Policy_Start_Quarter"].iloc[0] == 2
+    assert out["duration_days"].iloc[0] == 364
+    assert out["start_month"].iloc[0] == 5
+    assert out["start_quarter"].iloc[0] == 2
     for col in ["ID", "Policy Start Date", "Policy End Date", "First Transaction Date"]:
         assert col not in out.columns
 
@@ -124,12 +124,12 @@ def test_cleaning_is_stateless():
 
 
 def test_segment_age_imputer_uses_training_medians_per_segment():
-    train = pd.DataFrame({"Age": [30, 40, np.nan, 5, 15], "Gender": ["Male", "Female", "Male", "Entity", "Entity"]})
+    train = pd.DataFrame({"age": [30, 40, np.nan, 5, 15], "gender": ["Male", "Female", "Male", "Entity", "Entity"]})
     imputer = SegmentAgeImputer().fit(train)
-    test = pd.DataFrame({"Age": [np.nan, np.nan], "Gender": ["Male", "Entity"]})
+    test = pd.DataFrame({"age": [np.nan, np.nan], "gender": ["Male", "Entity"]})
     out = imputer.transform(test)
-    assert out["Age"].tolist() == [35.0, 10.0]
-    assert out["Age_Was_Missing"].tolist() == [1, 1]
+    assert out["age"].tolist() == [35.0, 10.0]
+    assert out["age_was_missing"].tolist() == [1, 1]
 
 
 MODEL = ROOT / "model" / "claim_model.joblib"
@@ -203,7 +203,7 @@ def test_business_metrics():
 
 def test_policy_ending_before_it_starts_has_unknown_duration():
     out = clean_policies(make_row(**{"Policy End Date": "2010-01-01"}), LOOKUP)
-    assert pd.isna(out["Policy_Duration_Days"].iloc[0])
+    assert pd.isna(out["duration_days"].iloc[0])
 
 
 # ---------------------------------------------------------------------------

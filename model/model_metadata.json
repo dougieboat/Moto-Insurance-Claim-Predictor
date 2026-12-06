@@ -178,14 +178,14 @@
   "scikit_learn_version": "1.9.1",
   "app_url": "https://moto-insurance-claim-predictor.streamlit.app",
   "input_options": {
-    "Gender": [
+    "gender": [
       "Entity",
       "Female",
       "Joint Gender",
       "Male",
       "Unknown"
     ],
-    "ProductName": [
+    "product": [
       "CVTP",
       "Car Classic",
       "Car Plus",
@@ -196,7 +196,7 @@
       "Motor Cycle",
       "Muuve"
     ],
-    "Car_Category": [
+    "car_category": [
       "Bus",
       "Camry Car Hire",
       "Jeep",
@@ -213,7 +213,7 @@
       "Van",
       "Wagon"
     ],
-    "Subject_Car_Make": [
+    "car_make": [
       "ABG",
       "Acura",
       "Ashok Leyland",
@@ -279,7 +279,7 @@
       "Yamaha",
       "Zotye"
     ],
-    "Subject_Car_Colour": [
+    "car_colour": [
       "Beige Metallic",
       "Black",
       "Black & Orange",
@@ -321,7 +321,7 @@
       "Yellow",
       "Yellow & White"
     ],
-    "LGA_Name": [
+    "lga": [
       "Aba North",
       "Aba South",
       "Abakaliki",
@@ -516,7 +516,7 @@
       "Yorro",
       "Zaria"
     ],
-    "State": [
+    "state": [
       "Abia State",
       "Akwa Ibom State",
       "Anambra State",
@@ -811,17 +811,17 @@
     ]
   },
   "typical_policy": {
-    "Gender": "Male",
-    "Age": 41.0,
-    "No_Pol": 1.0,
-    "Car_Category": "Saloon",
-    "Subject_Car_Colour": "Black",
-    "Subject_Car_Make": "Toyota",
-    "LGA_Name": "Eti Osa",
-    "State": "Lagos State",
-    "ProductName": "Car Classic",
-    "Age_Status": "Valid",
-    "Policy_Duration_Days": 364.0,
-    "Policy_Start_Month": 6.0
+    "gender": "Male",
+    "age": 41.0,
+    "num_policies": 1.0,
+    "car_category": "Saloon",
+    "car_colour": "Black",
+    "car_make": "Toyota",
+    "lga": "Eti Osa",
+    "state": "Lagos State",
+    "product": "Car Classic",
+    "age_status": "Valid",
+    "duration_days": 364.0,
+    "start_month": 6.0
   }
 }

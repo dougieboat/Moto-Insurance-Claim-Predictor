@@ -96,18 +96,18 @@ def reasons(values, p):
     """Main reasons for one score: swap one input at a time for its typical value and re-score."""
     t = meta["typical_policy"]
     typical = {
-        "ProductName": {"product": t["ProductName"]},
-        "Gender": {"gender": t["Gender"]},
-        "Age": {"age": round(float(t["Age"]))},
+        "ProductName": {"product": t["product"]},
+        "Gender": {"gender": t["gender"]},
+        "Age": {"age": round(float(t["age"]))},
         "No_Pol": {"no_pol": 1},
         "Term": {"days": 364},
-        "Car_Category": {"category": t["Car_Category"]},
-        "Subject_Car_Make": {"make": t["Subject_Car_Make"]},
+        "Car_Category": {"category": t["car_category"]},
+        "Subject_Car_Make": {"make": t["car_make"]},
         "Subject_Car_Colour": {"colour": NOT_RECORDED},
         "Location": {"state": NOT_RECORDED, "lga": NOT_RECORDED},
     }
     if meta.get("include_month", True):
-        typical["Month"] = {"start": values["start"].replace(month=int(t["Policy_Start_Month"]), day=1)}
+        typical["Month"] = {"start": values["start"].replace(month=int(t["start_month"]), day=1)}
     shown = {
         "ProductName": values["product"], "Gender": values["gender"],
         "Age": "not known" if values["age"] is None else f"{values['age']}",
@@ -188,8 +188,8 @@ with tab_single:
     st.subheader("One customer")
     c1, c2, c3 = st.columns(3)
     with c1:
-        products = options["ProductName"]
-        product = st.selectbox("Insurance product", products, index=products.index(meta["typical_policy"]["ProductName"]))
+        products = options["product"]
+        product = st.selectbox("Insurance product", products, index=products.index(meta["typical_policy"]["product"]))
         start = st.date_input("Policy start date", value=date(2010, 6, 1),
                               min_value=date(2000, 1, 1), max_value=date(2035, 12, 31))
         term = st.selectbox("Policy term", ["1 year", "6 months", "3 months", "Custom"])
@@ -199,7 +199,7 @@ with tab_single:
             days = {"1 year": 364, "6 months": 181, "3 months": 90}[term]
         no_pol = int(st.number_input("Number of policies the customer holds", 1, 20, 1))
     with c2:
-        genders = options["Gender"]
+        genders = options["gender"]
         gender = st.selectbox("Customer type", genders, index=genders.index("Male"),
                               help="'Entity' is a company account; 'Unknown' means it was not recorded.")
         age_known = st.checkbox("Age is known", value=True)
@@ -210,15 +210,15 @@ with tab_single:
         age = int(age) if age_known else None
         state_lga = meta["state_lga"]
         state = st.selectbox("State", [NOT_RECORDED] + sorted(state_lga))
-        lga_choices = sorted(state_lga[state]) if state in state_lga else options["LGA_Name"]
+        lga_choices = sorted(state_lga[state]) if state in state_lga else options["lga"]
         lga = st.selectbox("Local Government Area (LGA)", [NOT_RECORDED] + lga_choices,
                            help="Only the LGAs of the chosen State are listed.")
     with c3:
         category = st.selectbox("Vehicle category",
-                                [NOT_RECORDED] + [c for c in options["Car_Category"] if c != PLACEHOLDER])
+                                [NOT_RECORDED] + [c for c in options["car_category"] if c != PLACEHOLDER])
         make = st.selectbox("Vehicle make",
-                            [NOT_RECORDED] + [m for m in options["Subject_Car_Make"] if m != PLACEHOLDER])
-        colour = st.selectbox("Vehicle colour", [NOT_RECORDED] + options["Subject_Car_Colour"],
+                            [NOT_RECORDED] + [m for m in options["car_make"] if m != PLACEHOLDER])
+        colour = st.selectbox("Vehicle colour", [NOT_RECORDED] + options["car_colour"],
                               help="'Schedule Attached' means the vehicle details are on an attached fleet schedule.")
 
     if st.button("Estimate claim likelihood", type="primary"):
@@ -250,8 +250,8 @@ with tab_single:
                 st.write(f"- {r['Factor']} ({r['This customer']}) {direction} the likelihood by "
                          f"{abs(effect):.1f} percentage points.")
             st.caption("Each effect compares this customer with the same customer given a typical value "
-                       f"({meta['typical_policy']['ProductName']}, male, aged about "
-                       f"{round(float(meta['typical_policy']['Age']))}, one policy, a one-year term, "
+                       f"({meta['typical_policy']['product']}, male, aged about "
+                       f"{round(float(meta['typical_policy']['age']))}, one policy, a one-year term, "
                        "no colour or location recorded).")
         st.caption("Likelihoods are calibrated: 20% means about 20 in 100 similar customers claimed within three "
                    "months in the historical data.")

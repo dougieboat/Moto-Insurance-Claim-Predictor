@@ -12,6 +12,8 @@ import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
 
+from src.config import COLUMN_NAMES
+
 # ---------------------------------------------------------------------------
 # Gender
 # ---------------------------------------------------------------------------
@@ -205,7 +207,7 @@ def build_location_lookup(states_df):
 
 
 def clean_location(lga, state, lookup):
-    """Return a cleaned (LGA_Name, State) pair for one policy.
+    """Return a cleaned (LGA, State) pair for one policy.
 
     LGA is treated as the authoritative field because the State column often
     holds LGA or neighbourhood names, and is sometimes plainly wrong (for example
@@ -263,57 +265,58 @@ def clean_policies(df, lookup):
     """Apply every stateless cleaning rule and engineer date features.
 
     Works on a raw DataFrame in the Train.csv / Test.csv layout and returns a new
-    DataFrame. The target column, if present, is passed through untouched.
+    DataFrame with short lower-case column names (see COLUMN_NAMES in src/config.py).
+    The target column, if present, is passed through untouched.
     """
-    out = df.copy()
+    out = df.rename(columns=COLUMN_NAMES)   # a renamed copy; the input is not changed
 
     # Gender: fold placeholder labels into one explicit 'Unknown' group.
-    out["Gender"] = out["Gender"].where(out["Gender"].isin(VALID_GENDERS), "Unknown")
+    out["gender"] = out["gender"].where(out["gender"].isin(VALID_GENDERS), "Unknown")
 
     # Age: record WHY an age is unusable before blanking it, then blank out sentinel /
     # impossible values with segment-aware bounds. The two kinds of bad age behave
     # very differently (the 1890 default birth year, Age = 120, claims at about 21%;
     # other impossible ages at about 5%), so the status is kept as a feature.
-    age = pd.to_numeric(out["Age"], errors="coerce")
-    is_entity = out["Gender"].eq("Entity")
+    age = pd.to_numeric(out["age"], errors="coerce")
+    is_entity = out["gender"].eq("Entity")
     valid = np.where(
         is_entity,
         age.between(*ENTITY_AGE_BOUNDS),
         age.between(*PERSON_AGE_BOUNDS),
     )
-    out["Age_Status"] = np.select(
+    out["age_status"] = np.select(
         [age.isna(), valid, age.eq(DEFAULT_AGE)],
         ["Not Recorded", "Valid", "Default 120"],
         default="Other Invalid",
     )
-    out["Age"] = age.where(valid)
+    out["age"] = age.where(valid)
 
     # Location: standardise with the official LGA-to-State reference file.
-    locations = [clean_location(l, s, lookup) for l, s in zip(out["LGA_Name"], out["State"])]
-    out["LGA_Name"] = [l for l, _ in locations]
-    out["State"] = [s for _, s in locations]
+    locations = [clean_location(l, s, lookup) for l, s in zip(out["lga"], out["state"])]
+    out["lga"] = [l for l, _ in locations]
+    out["state"] = [s for _, s in locations]
 
     # Vehicle descriptors.
-    out["Subject_Car_Make"] = out["Subject_Car_Make"].map(clean_make)
-    category = out["Car_Category"].map(lambda v: v if pd.isna(v) else _title(v))
-    out["Car_Category"] = category.replace(CATEGORY_FIXES)
-    colour = out["Subject_Car_Colour"].map(lambda v: v if pd.isna(v) else re.sub(r"\s+", " ", str(v)).strip())
-    out["Subject_Car_Colour"] = colour.replace(COLOUR_FIXES)
+    out["car_make"] = out["car_make"].map(clean_make)
+    category = out["car_category"].map(lambda v: v if pd.isna(v) else _title(v))
+    out["car_category"] = category.replace(CATEGORY_FIXES)
+    colour = out["car_colour"].map(lambda v: v if pd.isna(v) else re.sub(r"\s+", " ", str(v)).strip())
+    out["car_colour"] = colour.replace(COLOUR_FIXES)
 
     # Dates: engineer duration and seasonality, then drop the raw dates.
-    start = pd.to_datetime(out["Policy Start Date"], errors="coerce")
-    end = pd.to_datetime(out["Policy End Date"], errors="coerce")
+    start = pd.to_datetime(out["policy_start_date"], errors="coerce")
+    end = pd.to_datetime(out["policy_end_date"], errors="coerce")
     duration = (end - start).dt.days
     # A policy cannot end on or before the day it starts: treat as unknown (filled inside the model).
-    out["Policy_Duration_Days"] = duration.where(duration > 0)
-    out["Policy_Start_Month"] = start.dt.month
-    out["Policy_Start_Quarter"] = start.dt.quarter
+    out["duration_days"] = duration.where(duration > 0)
+    out["start_month"] = start.dt.month
+    out["start_quarter"] = start.dt.quarter
 
     # First Transaction Date equals Policy Start Date on every row; ID is an identifier.
-    drop = ["ID", "Policy Start Date", "Policy End Date", "First Transaction Date"]
+    drop = ["id", "policy_start_date", "policy_end_date", "first_transaction_date"]
     out = out.drop(columns=[c for c in drop if c in out.columns])
 
-    out["No_Pol"] = pd.to_numeric(out["No_Pol"], errors="coerce")
+    out["num_policies"] = pd.to_numeric(out["num_policies"], errors="coerce")
     return out
 
 
