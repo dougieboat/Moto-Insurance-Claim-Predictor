@@ -5,11 +5,11 @@
     "This project answers one question: using only the information available when a policy starts, how likely is a customer to submit a claim within the next three months? It then turns those likelihoods into a forecast of claims volume and packages everything in a web app."
   ],
   "objectives": [
-    {"id": "O1", "title": "Make the policy data trustworthy: clean messy records with transparent rules that are applied identically to new customers.", "short": "Make the data trustworthy with transparent cleaning rules", "work": "Before and after histograms, cleaning rules for age, location, gender and vehicle fields, missing-data tests (sections 3 and 4)."},
-    {"id": "O2", "title": "Identify which customer, vehicle and policy characteristics drive claims in the next three months.", "short": "Find what drives claims", "work": "Claim rates by product, vehicle, customer type, age, policies held, term, month and State (section 5)."},
-    {"id": "O3", "title": "Build a leakage-free model that ranks customers by claim likelihood, and measure it honestly on policies it has never seen.", "short": "Rank customers by claim likelihood, tested honestly", "work": "Duplicate audit, group-aware split and cross-validation, 22 model and imbalance combinations, tuning, holdout test (sections 6 to 8)."},
-    {"id": "O4", "title": "Turn individual likelihoods into a reliable forecast of claims volume for planning staff and cash.", "short": "Forecast claims volume for staff and cash planning", "work": "Calibration audit, out-of-time check, forecast versus actual claims overall and by product (sections 7 to 9)."},
-    {"id": "O5", "title": "Package the model as one saved pipeline and a web app that claims and finance teams can use, with clear tiers and actions.", "short": "Deliver a usable tool with tiers and actions", "work": "Saved pipeline, Test.csv forecast, Streamlit app with single and batch forecasting (sections 9 and 13)."}
+    {"id": "O1", "title": "Make the policy data trustworthy: clean messy records with clear rules that are applied the same way to new policies.", "short": "Make the data trustworthy with clear cleaning rules", "work": "Before and after histograms, cleaning rules for age, location, gender and vehicle fields, missing-data tests (sections 3 and 4)."},
+    {"id": "O2", "title": "Find which customer, vehicle and policy details drive claims in the first three months.", "short": "Find what drives claims", "work": "Claim rates by product, vehicle, customer type, age, policies held, term, month and State (section 5)."},
+    {"id": "O3", "title": "Build a model that ranks customers by claim likelihood without leakage, and test it fairly on policies it has never seen.", "short": "Rank customers by claim likelihood, tested fairly", "work": "Duplicate audit, group-aware split and cross-validation, 22 model and imbalance combinations, tuning, holdout test (sections 6 to 8)."},
+    {"id": "O4", "title": "Turn individual probabilities into a reliable forecast of claims volume for staff and cash planning.", "short": "Forecast claims volume for staff and cash planning", "work": "Calibration audit, out-of-time check, forecast versus actual claims overall and by product (sections 7 to 9)."},
+    {"id": "O5", "title": "Package the model as one saved pipeline and a web app the claims and customer service teams can use.", "short": "Deliver a usable tool with tiers and actions", "work": "Saved pipeline, Test.csv forecast, Streamlit app with single and batch forecasting (sections 9 and 13)."}
   ],
   "insights": [
     {"id": "I1", "objective": "O1", "headline": "Some 'junk' values carry real signal",
@@ -58,7 +58,7 @@
      "slide": "Track forecast vs actual monthly; retrain quarterly; set real costs for the flagging rule."}
   ],
   "cleaning_rules": [
-    {"field": "Age", "problem": "Negative ages (down to -6,099), a spike at 120 (default birth year 1890) and values of 320.", "rule": "Valid range 18 to 90 for people and 1 to 100 for companies; other values set to missing and filled inside the model. The reason is kept as Age_Status (Valid, Default 120, Other Invalid, Not Recorded)."},
+    {"field": "Age", "problem": "Negative ages (down to -6,099), a spike at 120 (default birth year 1890) and values of 320.", "rule": "Valid range 18 to 90 for people and 1 to 100 for companies; other values set to missing and filled inside the model. The reason is kept as age_status (Valid, Default 120, Other Invalid, Not Recorded)."},
     {"field": "Gender", "problem": "NOT STATED, NO GENDER, SEX and blanks all mean 'not recorded'.", "rule": "Merged into one 'Unknown' level; Male, Female, Entity (company) and Joint Gender kept."},
     {"field": "LGA and State", "problem": "Stray spaces, suffixes, upper case, LGAs and neighbourhoods typed into the State column, contradictions such as Kosofe recorded in Benue.", "rule": "Spelling normalised, LGA mapped to its official LGA and State with NigerianStateNames.csv, LGA treated as authoritative; missing locations kept as 'Missing'."},
     {"field": "Vehicle make", "problem": "TOYOTA and Toyota, typos (Buik, Caddillac), model names as makes, placeholders ('.', 'As Attached', 'Black', 'Motorcycle').", "rule": "Title case with true acronyms kept, typos and models mapped to the manufacturer, placeholders grouped as 'Placeholder Entry'."},
@@ -77,8 +77,8 @@
     ["Identical profiles", "Policies with exactly the same recorded details apart from the ID."],
     ["Recall", "Share of real claimants that the flag catches."],
     ["Precision", "Share of flagged customers who really claim."],
-    ["ROC-AUC", "Probability that a random claimant is scored above a random non-claimant (0.5 = coin toss)."],
-    ["PR-AUC", "Ranking quality focused on the rare claimants; random ranking scores the claim rate (0.12)."],
+    ["ROC-AUC (area under the receiver operating characteristic curve)", "Probability that a random claimant is scored above a random non-claimant (0.5 = coin toss)."],
+    ["PR-AUC (area under the precision-recall curve)", "Ranking quality focused on the rare claimants; random ranking scores the claim rate (0.12)."],
     ["Brier score", "Average squared gap between the likelihood and what happened (lower is better)."],
     ["Lift", "How many times more claims a group contains than a random group of the same size."],
     ["SMOTE", "Synthetic Minority Over-sampling Technique: creates artificial examples of the rare class."],

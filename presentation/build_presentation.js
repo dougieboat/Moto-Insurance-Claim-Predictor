@@ -1,5 +1,6 @@
 // Builds presentation/AutoInland_Claim_Prediction.pptx (12 slides).
-// Numbers come from docs/results.json and model/model_metadata.json (written by the notebook);
+// Numbers come from notebooks/outputs/results.json (written by the notebook) and
+// model/model_metadata.json (written by src.train); charts come from notebooks/figures;
 // objectives, insights and recommendations come from presentation/insights.json, which the
 // PDF report (docs/build_report.py) also uses.
 // Usage (from the repository root):  npm install --prefix presentation && node presentation/build_presentation.js
@@ -9,10 +10,10 @@ const path = require("path");
 const pptxgen = require("pptxgenjs");
 
 const ROOT = path.resolve(__dirname, "..");
-const FIG = (name) => path.join(ROOT, "presentation", "figures", name);
+const FIG = (name) => path.join(ROOT, "notebooks", "figures", name);
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), "utf8"));
 const meta = read("model/model_metadata.json");
-const R = read("docs/results.json");
+const R = read("notebooks/outputs/results.json");
 const N = read("presentation/insights.json");
 const pct = (v, d = 0) => `${(v * 100).toFixed(d)}%`;
 const hm = R.holdout.metrics, vol = R.holdout.volume, test = R.test;

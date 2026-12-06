@@ -1,7 +1,7 @@
 """Builds docs/AutoInland_Claims_Prediction_Report.pdf, the detailed project write-up.
 
-Numbers come from docs/results.json and model/model_metadata.json (both written by the
-notebook), charts from presentation/figures, and the objectives, insights and
+Numbers come from notebooks/outputs/results.json (written by the notebook) and
+model/model_metadata.json (written by src.train), charts from notebooks/figures, and the objectives, insights and
 recommendations from presentation/insights.json (shared with the slide deck).
 
 Usage (from the repository root):  python docs/build_report.py
@@ -20,9 +20,9 @@ from reportlab.platypus import (Image, KeepTogether, CondPageBreak, PageBreak, P
                                 TableStyle)
 
 ROOT = Path(__file__).resolve().parents[1]
-FIG = ROOT / "presentation" / "figures"
+FIG = ROOT / "notebooks" / "figures"
 OUT = ROOT / "docs" / "AutoInland_Claims_Prediction_Report.pdf"
-R = json.loads((ROOT / "docs" / "results.json").read_text())
+R = json.loads((ROOT / "notebooks" / "outputs" / "results.json").read_text())
 M = json.loads((ROOT / "model" / "model_metadata.json").read_text())
 N = json.loads((ROOT / "presentation" / "insights.json").read_text())
 
@@ -246,8 +246,8 @@ h2("3.2 Test before you blank")
 p("Two kinds of entry looked like junk but were checked against the claim rate before deciding what to do:")
 ast = R["age_status"]
 table([["Entry", "Claim rate", "Decision"],
-       ["Age = 120 (a default birth year of 1890)", pct(ast.get("Default 120", 0)), "Kept as a signal: Age_Status = 'Default 120'"],
-       ["Other impossible ages (negative, 320, under 18)", pct(ast.get("Other Invalid", 0)), "Kept as a signal: Age_Status = 'Other Invalid'"],
+       ["Age = 120 (a default birth year of 1890)", pct(ast.get("Default 120", 0)), "Kept as a signal: age_status = 'Default 120'"],
+       ["Other impossible ages (negative, 320, under 18)", pct(ast.get("Other Invalid", 0)), "Kept as a signal: age_status = 'Other Invalid'"],
        ["Valid ages", pct(ast.get("Valid", 0)), "Used as recorded"],
        ["Colour 'As Attached' (details on a fleet schedule)", f"{R['schedule_attached']['rate']:.1f}%",
         "Kept as its own level, 'Schedule Attached'"],
@@ -261,8 +261,10 @@ p("The two kinds of unusable age point in opposite directions. Lumping them toge
 h1("4. Missing data (O1)")
 figure("missing_profile.png", "Share of policies with each field missing after cleaning.", TEXT_W * 0.8)
 rows = [["Field", "Missing", "Claim rate if missing", "Claim rate if present"]]
+FIELD_NAMES = {"age": "Age", "gender": "Gender", "car_category": "Vehicle category", "car_colour": "Vehicle colour",
+               "car_make": "Vehicle make", "lga": "LGA", "state": "State"}
 for col, v in R["missing"].items():
-    rows.append([col, f"{v['missing_%']:.1f}%", f"{v['claim_rate_if_missing_%']:.1f}%", f"{v['claim_rate_if_present_%']:.1f}%"])
+    rows.append([FIELD_NAMES.get(col, col), f"{v['missing_%']:.1f}%", f"{v['claim_rate_if_missing_%']:.1f}%", f"{v['claim_rate_if_present_%']:.1f}%"])
 table(rows, [0.31, 0.19, 0.25, 0.25])
 p("Policies without a recorded vehicle or location claim far less often than those with one, and missingness "
   "follows the product sold (CarSafe almost never records colour or location). Missingness is therefore "
@@ -429,10 +431,10 @@ table([["Metric", "Definition"],
        ["Precision", "Claims caught / all flagged customers."],
        ["False positive rate", "Non-claimants flagged / all non-claimants."],
        ["F1-score", "2 x precision x recall / (precision + recall)."],
-       ["ROC-AUC", "Probability that a random claimant is scored above a random non-claimant."],
-       ["PR-AUC", "Average precision across all recall levels."],
+       ["ROC-AUC (area under the receiver operating characteristic curve)", "Probability that a random claimant is scored above a random non-claimant."],
+       ["PR-AUC (area under the precision-recall curve)", "Average precision across all recall levels."],
        ["Brier score", "Mean of (predicted probability - actual outcome) squared."],
-       ["ECE", "Average gap between predicted and actual claim rates across probability bands, weighted by size."],
+       ["ECE (expected calibration error)", "Average gap between predicted and actual claim rates across probability bands, weighted by size."],
        ["Lift", "Claim rate of a group divided by the overall claim rate."],
        ["Expected claims", "Sum of the calibrated probabilities. The 95% range uses the variance sum of p(1 - p)."]],
       [0.25, 0.75])

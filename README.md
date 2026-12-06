@@ -14,11 +14,11 @@ This project estimates, for each customer, the likelihood of a claim in the next
 
 | No. | Objective |
 |---|---|
-| O1 | Make the policy data trustworthy with transparent cleaning rules applied identically to new customers |
-| O2 | Identify which customer, vehicle and policy characteristics drive claims |
-| O3 | Build a leakage-free model that ranks customers by claim likelihood, tested honestly on unseen policies |
-| O4 | Turn the likelihoods into a reliable forecast of claims volume for staff and cash planning |
-| O5 | Deliver one saved pipeline and a web app with clear tiers and actions |
+| O1 | Make the policy data trustworthy: clean messy records with clear rules that are applied the same way to new policies |
+| O2 | Find which customer, vehicle and policy details drive claims in the first three months |
+| O3 | Build a model that ranks customers by claim likelihood without leakage, and test it fairly on policies it has never seen |
+| O4 | Turn individual probabilities into a reliable forecast of claims volume for staff and cash planning |
+| O5 | Package the model as one saved pipeline and a web app the claims and customer service teams can use |
 
 The workflow covers data auditing and cleaning (with before and after histograms), exploratory analysis, group-aware validation, a benchmark of 22 model and imbalance-handling combinations, tuning, a calibration audit, an out-of-time check, a claims forecast, a deployed app, a slide deck and a detailed PDF report.
 
@@ -107,8 +107,8 @@ Moto-Insurance-Claim-Predictor/
 ├── src/             config, cleaning rules, transformers, pipeline, evaluation helpers, retraining CLI
 ├── model/           saved joblib pipeline and metadata
 ├── app/             Streamlit app
-├── presentation/    slide deck, its build script, shared narrative (insights.json) and figures
-├── docs/            PDF report, its build script and results.json
+├── presentation/    slide deck, its build script and the shared narrative (insights.json)
+├── docs/            PDF report and its build script
 ├── tests/           pytest suite
 ├── requirements.txt
 └── README.md
@@ -152,7 +152,7 @@ Then rebuild the app's model from the notebook's `model_settings.json`:
 python -m src.train
 ```
 
-Rebuild the PDF report and the slide deck:
+Rebuild the PDF report and the slide deck (they read their numbers and charts from `notebooks/outputs/` and `notebooks/figures/`, and the app link from `model/model_metadata.json`):
 
 ```bash
 python docs/build_report.py
