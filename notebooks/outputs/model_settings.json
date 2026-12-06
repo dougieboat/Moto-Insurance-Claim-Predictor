@@ -1,0 +1,179 @@
+{
+  "model": "HistGradientBoosting",
+  "imbalance_strategy": "none",
+  "best_params": {
+    "min_samples_leaf": 10,
+    "max_leaf_nodes": 63,
+    "max_iter": 500,
+    "learning_rate": 0.05,
+    "l2_regularization": 5
+  },
+  "include_month": true,
+  "calibration": "sigmoid",
+  "threshold": 0.1851,
+  "thresholds": {
+    "Balanced (F1-optimal)": 0.1851,
+    "High coverage (cost 10:1)": 0.0685,
+    "Default 0.5": 0.5
+  },
+  "low_risk_cutoff": 0.05,
+  "cv_pr_auc_tuned": 0.4001,
+  "holdout_metrics": {
+    "ROC-AUC": 0.8328,
+    "PR-AUC": 0.4112,
+    "F1-score": 0.4313,
+    "Recall": 0.7113,
+    "Precision": 0.3094,
+    "False positive rate": 0.2175,
+    "Brier score": 0.0868,
+    "ECE": 0.01
+  },
+  "holdout_operating_points": {
+    "Balanced (F1-optimal)": {
+      "Threshold": 0.1851,
+      "Share flagged": 0.277,
+      "Recall": 0.7113,
+      "Precision": 0.3094,
+      "False positive rate": 0.2175,
+      "F1-score": 0.4312,
+      "Claims caught": 207.0,
+      "Claims missed": 84.0,
+      "False alarms": 462.0
+    },
+    "High coverage (cost 10:1)": {
+      "Threshold": 0.0685,
+      "Share flagged": 0.5168,
+      "Recall": 0.9313,
+      "Precision": 0.2171,
+      "False positive rate": 0.46,
+      "F1-score": 0.3522,
+      "Claims caught": 271.0,
+      "Claims missed": 20.0,
+      "False alarms": 977.0
+    },
+    "Default 0.5": {
+      "Threshold": 0.5,
+      "Share flagged": 0.0257,
+      "Recall": 0.1271,
+      "Precision": 0.5968,
+      "False positive rate": 0.0118,
+      "F1-score": 0.2096,
+      "Claims caught": 37.0,
+      "Claims missed": 254.0,
+      "False alarms": 25.0
+    }
+  },
+  "holdout_lift": [
+    {
+      "policies": 242.0,
+      "claims": 101.0,
+      "actual_rate": 0.4174,
+      "predicted_rate": 0.4475,
+      "lift": 3.4636,
+      "cumulative_share_of_claims": 0.3471,
+      "cumulative_share_of_policies": 0.1002,
+      "decile": 1
+    },
+    {
+      "policies": 241.0,
+      "claims": 62.0,
+      "actual_rate": 0.2573,
+      "predicted_rate": 0.2813,
+      "lift": 2.135,
+      "cumulative_share_of_claims": 0.5601,
+      "cumulative_share_of_policies": 0.2,
+      "decile": 2
+    },
+    {
+      "policies": 242.0,
+      "claims": 54.0,
+      "actual_rate": 0.2231,
+      "predicted_rate": 0.2037,
+      "lift": 1.8518,
+      "cumulative_share_of_claims": 0.7457,
+      "cumulative_share_of_policies": 0.3002,
+      "decile": 3
+    },
+    {
+      "policies": 241.0,
+      "claims": 30.0,
+      "actual_rate": 0.1245,
+      "predicted_rate": 0.1439,
+      "lift": 1.0331,
+      "cumulative_share_of_claims": 0.8488,
+      "cumulative_share_of_policies": 0.4,
+      "decile": 4
+    },
+    {
+      "policies": 242.0,
+      "claims": 20.0,
+      "actual_rate": 0.0826,
+      "predicted_rate": 0.0949,
+      "lift": 0.6859,
+      "cumulative_share_of_claims": 0.9175,
+      "cumulative_share_of_policies": 0.5002,
+      "decile": 5
+    },
+    {
+      "policies": 241.0,
+      "claims": 14.0,
+      "actual_rate": 0.0581,
+      "predicted_rate": 0.0567,
+      "lift": 0.4821,
+      "cumulative_share_of_claims": 0.9656,
+      "cumulative_share_of_policies": 0.6,
+      "decile": 6
+    },
+    {
+      "policies": 241.0,
+      "claims": 7.0,
+      "actual_rate": 0.029,
+      "predicted_rate": 0.03,
+      "lift": 0.241,
+      "cumulative_share_of_claims": 0.9897,
+      "cumulative_share_of_policies": 0.6998,
+      "decile": 7
+    },
+    {
+      "policies": 242.0,
+      "claims": 2.0,
+      "actual_rate": 0.0083,
+      "predicted_rate": 0.0152,
+      "lift": 0.0686,
+      "cumulative_share_of_claims": 0.9966,
+      "cumulative_share_of_policies": 0.8,
+      "decile": 8
+    },
+    {
+      "policies": 241.0,
+      "claims": 1.0,
+      "actual_rate": 0.0041,
+      "predicted_rate": 0.0082,
+      "lift": 0.0344,
+      "cumulative_share_of_claims": 1.0,
+      "cumulative_share_of_policies": 0.8998,
+      "decile": 9
+    },
+    {
+      "policies": 242.0,
+      "claims": 0.0,
+      "actual_rate": 0.0,
+      "predicted_rate": 0.005,
+      "lift": 0.0,
+      "cumulative_share_of_claims": 1.0,
+      "cumulative_share_of_policies": 1.0,
+      "decile": 10
+    }
+  ],
+  "holdout_volume": {
+    "actual": 291,
+    "expected": 310.8,
+    "low_95": 281.6,
+    "high_95": 339.9
+  },
+  "training_rows": 9664,
+  "holdout_rows": 2415,
+  "claim_rate_train": 0.1204,
+  "split": "group-aware stratified 80/20 (identical profiles kept together)",
+  "scikit_learn_version": "1.9.1"
+}
