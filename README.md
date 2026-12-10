@@ -116,7 +116,7 @@ Moto-Insurance-Claim-Predictor/
 
 ## How to Run Locally
 
-You need Python 3.12. Node.js is only needed to rebuild the slide deck.
+You need Python 3.14. Node.js is only needed to rebuild the slide deck.
 
 ```bash
 git clone https://github.com/dougieboat/Moto-Insurance-Claim-Predictor.git

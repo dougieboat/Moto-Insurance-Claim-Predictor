@@ -175,7 +175,7 @@
   "holdout_rows": 2415,
   "claim_rate_train": 0.1204,
   "split": "group-aware stratified 80/20 (identical profiles kept together)",
-  "scikit_learn_version": "1.9.1",
+  "scikit_learn_version": "1.10.0",
   "app_url": "https://moto-insurance-claim-predictor.streamlit.app",
   "input_options": {
     "gender": [
