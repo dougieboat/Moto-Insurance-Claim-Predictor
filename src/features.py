@@ -113,7 +113,8 @@ class ProbabilityCalibrator(BaseEstimator):
         if self.method == "isotonic":
             self.model_ = IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds="clip").fit(scores, y)
         elif self.method == "sigmoid":
-            self.model_ = LogisticRegression(C=1e6).fit(self._logit(scores), y)
+            # alpha=1e-6: almost no penalty, so the fit is plain Platt scaling
+            self.model_ = LogisticRegression(alpha=1e-6).fit(self._logit(scores), y)
         elif self.method != "none":
             raise ValueError(f"Unknown calibration method: {self.method}")
         return self
