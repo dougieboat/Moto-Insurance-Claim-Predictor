@@ -26,7 +26,8 @@ R = json.loads((ROOT / "notebooks" / "outputs" / "results.json").read_text())
 M = json.loads((ROOT / "model" / "model_metadata.json").read_text())
 N = json.loads((ROOT / "presentation" / "insights.json").read_text())
 
-NAVY, BLUE, ORANGE, GREY, LIGHT = (colors.HexColor(c) for c in ("#14213d", "#257de0", "#f47230", "#5f6b7a", "#f3f5f9"))
+FOREST, LEAF, INDIGO, GREY, LIGHT = (colors.HexColor(c) for c in ("#183a2c", "#2f7d4f", "#5a5aa8", "#5e6b63", "#f1f6f2"))
+DEEP, LAVENDER = colors.HexColor("#24503d"), colors.HexColor("#bcbcf2")
 PAGE_W, PAGE_H = A4
 MARGIN = 2.2 * cm
 TEXT_W = PAGE_W - 2 * MARGIN
@@ -37,9 +38,9 @@ S = {
                            spaceAfter=8),
     "bullet": ParagraphStyle("bullet", parent=base["BodyText"], fontName="Helvetica", fontSize=11, leading=16,
                              leftIndent=14, bulletIndent=2, spaceAfter=4),
-    "h1": ParagraphStyle("h1", fontName="Helvetica-Bold", fontSize=18, leading=23, textColor=NAVY, spaceBefore=6,
+    "h1": ParagraphStyle("h1", fontName="Helvetica-Bold", fontSize=18, leading=23, textColor=FOREST, spaceBefore=6,
                          spaceAfter=10, keepWithNext=1),
-    "h2": ParagraphStyle("h2", fontName="Helvetica-Bold", fontSize=13.5, leading=18, textColor=BLUE, spaceBefore=10,
+    "h2": ParagraphStyle("h2", fontName="Helvetica-Bold", fontSize=13.5, leading=18, textColor=LEAF, spaceBefore=10,
                          spaceAfter=6, keepWithNext=1),
     "caption": ParagraphStyle("caption", fontName="Helvetica-Oblique", fontSize=9.5, leading=13, textColor=GREY,
                               spaceBefore=3, spaceAfter=12),
@@ -50,7 +51,7 @@ S = {
                               rightIndent=4),
     "title": ParagraphStyle("title", fontName="Helvetica-Bold", fontSize=28, leading=34, textColor=colors.white),
     "subtitle": ParagraphStyle("subtitle", fontName="Helvetica", fontSize=14, leading=20,
-                               textColor=colors.HexColor("#cadcfc")),
+                               textColor=colors.HexColor("#cfe3d5")),
 }
 story = []
 fig_no = [0]
@@ -97,12 +98,13 @@ def table(rows, widths, header=True):
     data = [[Paragraph(str(c), S["cellb"] if header and i == 0 else S["cell"]) for c in row]
             for i, row in enumerate(rows)]
     t = Table(data, colWidths=[w * TEXT_W for w in widths], repeatRows=1 if header else 0)
-    style = [("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#d5dae3")),
+    style = [("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#d3e2d8")),
              ("VALIGN", (0, 0), (-1, -1), "TOP"),
              ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
              ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, LIGHT])]
     if header:
-        style.append(("BACKGROUND", (0, 0), (-1, 0), NAVY))
+        style.append(("BACKGROUND", (0, 0), (-1, 0), FOREST))
+        style.append(("LINEBELOW", (0, 0), (-1, 0), 2, LEAF))
     t.setStyle(TableStyle(style))
     # Keep a line that introduces the table (ending in ':') and a sub-heading just before it on the table's page.
     lead = []
@@ -120,17 +122,27 @@ def on_page(canvas, doc):
     canvas.saveState()
     canvas.setFont("Helvetica", 8.5)
     canvas.setFillColor(GREY)
-    canvas.drawString(MARGIN, 1.2 * cm, "AutoInland: predicting claims in the next three months")
+    canvas.drawString(MARGIN + 0.4 * cm, 1.2 * cm, "AutoInland: predicting claims in the next three months")
+    canvas.setFillColor(LEAF)
+    canvas.circle(MARGIN + 0.1 * cm, 1.29 * cm, 0.1 * cm, fill=1, stroke=0)
     canvas.drawRightString(PAGE_W - MARGIN, 1.2 * cm, f"Page {doc.page}")
     canvas.restoreState()
 
 
 def on_cover(canvas, doc):
     canvas.saveState()
-    canvas.setFillColor(NAVY)
+    canvas.setFillColor(FOREST)
     canvas.rect(0, 0, PAGE_W, PAGE_H, fill=1, stroke=0)
-    canvas.setFillColor(ORANGE)
-    canvas.rect(MARGIN, PAGE_H - 6.7 * cm, 3 * cm, 0.18 * cm, fill=1, stroke=0)
+    canvas.setFillColor(DEEP)
+    canvas.circle(PAGE_W - 1.5 * cm, PAGE_H - 2 * cm, 7.5 * cm, fill=1, stroke=0)
+    canvas.setFillColor(INDIGO)
+    canvas.setFillAlpha(0.6)
+    canvas.circle(PAGE_W - 2.5 * cm, 3.5 * cm, 3.2 * cm, fill=1, stroke=0)
+    canvas.setFillAlpha(1)
+    canvas.setFillColor(LAVENDER)
+    canvas.circle(MARGIN + 0.2 * cm, PAGE_H - 6.6 * cm, 0.2 * cm, fill=1, stroke=0)
+    canvas.setFillColor(LEAF)
+    canvas.rect(MARGIN + 0.65 * cm, PAGE_H - 6.68 * cm, 2.4 * cm, 0.16 * cm, fill=1, stroke=0)
     canvas.restoreState()
 
 
@@ -161,7 +173,7 @@ story += [Spacer(1, 5.2 * cm),
           Paragraph("Douglas Boateng", S["subtitle"]),
           Paragraph(date.today().strftime("%B %Y"), S["subtitle"]),
           Spacer(1, 14),
-          Paragraph(f'Live app: <link href="{M["app_url"]}" color="#f47230">{M["app_url"]}</link>', S["subtitle"])]
+          Paragraph(f'Live app: <link href="{M["app_url"]}" color="#bcbcf2">{M["app_url"]}</link>', S["subtitle"])]
 
 # ---------------------------------------------------------------------------
 # Contents and executive summary
@@ -232,7 +244,7 @@ h1("3. The data and how it was cleaned (O1)")
 p("Real policy records are messy. Before any modelling, every numeric field was plotted as it arrived, the "
   "problems were fixed with fixed rules, and the same charts were drawn again with the same bins and axes.")
 figure("histograms_before_after.png",
-       "The same histograms before (grey, top) and after (blue, bottom) cleaning. Values beyond the axes are drawn "
+       "The same histograms before (grey, top) and after (green, bottom) cleaning. Values beyond the axes are drawn "
        "in the edge bars. Only Age changes: impossible values are removed. Skew is shown in each title.")
 p(f"Age skewness moved from {R['age_skew']['before']:.2f} (driven by errors such as an age of -6,099) to "
   f"{R['age_skew']['after']:.2f}, a sensible moderate right skew. The number of policies held, the policy term and "
@@ -392,12 +404,12 @@ table([["Tier", "Customers"]] + [[k, f"{v:,}"] for k, v in test["tiers"].items()
 # ---------------------------------------------------------------------------
 h1("10. Insights")
 for i in N["insights"]:
-    story.append(KeepTogether([Paragraph(f"{i['id']}. {i['headline']} <font color='#5f6b7a'>({i['objective']})</font>",
+    story.append(KeepTogether([Paragraph(f"{i['id']}. {i['headline']} <font color='#5e6b63'>({i['objective']})</font>",
                                          S["h2"]), Paragraph(i["detail"], S["body"])]))
 h1("11. Recommendations")
 for r in N["recommendations"]:
     story.append(KeepTogether([
-        Paragraph(f"{r['id']}. {r['headline']} <font color='#5f6b7a'>({r['insight']}, {r['objective']})</font>", S["h2"]),
+        Paragraph(f"{r['id']}. {r['headline']} <font color='#5e6b63'>({r['insight']}, {r['objective']})</font>", S["h2"]),
         Paragraph(r["detail"], S["body"]),
         Paragraph(f"<b>Expected effect:</b> {r['effect']}", S["body"])]))
 
@@ -407,7 +419,7 @@ for r in N["recommendations"]:
 h1("12. Limitations and risks")
 bullets(N["limitations"])
 h1("13. Using the app")
-p(f'The model is deployed at <link href="{M["app_url"]}" color="#257de0">{M["app_url"]}</link>. It loads the same '
+p(f'The model is deployed at <link href="{M["app_url"]}" color="#2f7d4f">{M["app_url"]}</link>. It loads the same '
   "saved pipeline used in this report.")
 bullets(["<b>Check a Customer:</b> enter one customer's details (the LGA list follows the chosen State; optional "
          "fields appear only when needed) to see the likelihood, how it compares with the average, the tier, a "
