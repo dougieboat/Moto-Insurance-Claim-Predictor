@@ -101,7 +101,7 @@ The high-coverage rule (6.9% cut-off, based on an assumed 10:1 cost of a missed 
 | Model settings, key numbers and the Test.csv forecast | [`notebooks/outputs/`](notebooks/outputs/) |
 
 ```
-Moto-Insurance-Claim-Predictor/
+moto-insurance-claim-prediction/
 ├── data/            source CSVs
 ├── notebooks/       analysis notebook, its figures/ and outputs/ (settings, key numbers, Test.csv forecast)
 ├── src/             config, cleaning rules, transformers, pipeline, evaluation helpers, retraining CLI
@@ -119,8 +119,8 @@ Moto-Insurance-Claim-Predictor/
 You need Python 3.14. Node.js is only needed to rebuild the slide deck.
 
 ```bash
-git clone https://github.com/dougieboat/Moto-Insurance-Claim-Predictor.git
-cd Moto-Insurance-Claim-Predictor
+git clone https://github.com/dougieboat/moto-insurance-claim-prediction.git
+cd moto-insurance-claim-prediction
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
